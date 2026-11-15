@@ -38,7 +38,7 @@ canvas{width:100%;height:210px;background:#0f141a;border-radius:14px}.timer{font
 </style>
 </head>
 <body>
-<header class="top"><h1>Gym Coach</h1><p>Sustainable fat loss • progressive strength • v2.2</p></header>
+<header class="top"><h1>Gym Coach</h1><p>Sustainable fat loss • progressive strength • v2.3</p></header>
 <main>
 <section id="home" class="screen active">
  <div class="card hero">
@@ -70,9 +70,23 @@ canvas{width:100%;height:210px;background:#0f141a;border-radius:14px}.timer{font
 
 <section id="workout" class="screen">
  <div class="card">
-  <h2>Choose session</h2>
+  <h2>Choose strength session</h2>
   <div class="field"><select id="sessionSelect"></select></div>
-  <button class="btn primary full" onclick="renderWorkout()">Load session</button>
+  <button class="btn primary full" onclick="renderWorkout()">Load strength session</button>
+ </div>
+ <div class="card">
+  <h2>Optional HIIT — 20–25 min</h2>
+  <p class="muted small">Use this as an optional conditioning session or add-on when recovery is good. You do not need HIIT for fat loss if calories, steps and strength training are on target.</p>
+  <div class="field">
+   <label>Choose HIIT session</label>
+   <select id="hiitSelect">
+    <option value="bw20">Bodyweight • 20 min</option>
+    <option value="bw25">Bodyweight • 25 min</option>
+    <option value="wt20">Weighted • 20 min</option>
+    <option value="wt24">Weighted • 24 min</option>
+   </select>
+  </div>
+  <button class="btn secondary full" onclick="renderHIIT()">Load HIIT session</button>
  </div>
  <div id="workoutArea"></div>
 </section>
@@ -146,6 +160,16 @@ canvas{width:100%;height:210px;background:#0f141a;border-radius:14px}.timer{font
   </div>
   <button class="btn primary full" onclick="saveSettings()">Save settings</button>
  </div>
+ <div class="card">
+  <h2>Programme reset</h2>
+  <p class="muted small"><b>Restart Programme</b> sets today as the new programme start and takes you straight back to Block 1, Week 1. It keeps your workout history, PBs, nutrition logs, weigh-ins and photos.</p>
+  <button class="btn blue full" onclick="restartProgramme()">Restart Programme — Block 1 / Week 1</button>
+ </div>
+ <div class="card">
+  <h2>Full app reset</h2>
+  <p class="muted small">This permanently deletes workout history, check-ins, daily nutrition logs, recovery data and locally stored progress photos, then starts again at Block 1, Week 1.</p>
+  <button class="btn secondary full" style="border-color:var(--red);color:#ffb4ae" onclick="fullAppReset()">Erase all data & start again</button>
+ </div>
 </section>
 </main>
 
@@ -186,6 +210,14 @@ const BLOCKS=[
 {name:"Conditioning",focus:"Conditioning",ex:[["Medicine-ball slam",4,"8","conditioning"],["Kettlebell swing",4,"10","lower"],["Dumbbell thruster",3,"10","conditioning"],["Rower intervals",10,"40s hard / 80s easy","conditioning"],["Easy cooldown",1,"10 min","conditioning"]]},
 {name:"Full Body",focus:"Strength",ex:[["Front squat",3,"6–8","lower"],["Dumbbell bench press",3,"6–8","upper"],["Romanian deadlift",3,"8","lower"],["Seated row",3,"8","upper"],["Pulldown",3,"8","upper"],["Incline walk",1,"15 min","conditioning"]]}
 ]}];
+
+
+const HIITS={
+ bw20:{name:"Bodyweight HIIT • 20 min",duration:20,equipment:"Bodyweight only",warmup:["2 min brisk march / easy jog","10 air squats + 10 alternating reverse lunges","8 incline or regular push-ups + 20 sec easy mountain climbers"],rounds:4,work:"40 sec",rest:"20 sec",moves:["Squat thrusts (step back for low impact)","Alternating reverse lunges","Push-ups (incline if needed)","Mountain climbers"]},
+ bw25:{name:"Bodyweight HIIT • 25 min",duration:25,equipment:"Bodyweight only",warmup:["3 min brisk march / easy jog","10 air squats + 8 reverse lunges/side","8 push-ups + 20 sec plank"],rounds:5,work:"40 sec",rest:"20 sec",moves:["Fast bodyweight squats","Alternating reverse lunges","Push-ups","Mountain climbers"]},
+ wt20:{name:"Weighted HIIT • 20 min",duration:20,equipment:"One dumbbell or kettlebell",warmup:["2 min easy cardio","8 goblet squats","8 light RDLs + 6 light presses/side"],rounds:4,work:"40 sec",rest:"20 sec",moves:["Goblet squat","Dumbbell / kettlebell push press","Kettlebell swing or dumbbell RDL","Alternating one-arm row"]},
+ wt24:{name:"Weighted HIIT • 24 min",duration:24,equipment:"Dumbbell(s) or kettlebell",warmup:["4 min easy bike / row / brisk walk","8 goblet squats + 8 light RDLs","6 light push presses/side"],rounds:5,work:"40 sec",rest:"20 sec",moves:["Goblet squat","Dumbbell push press","Kettlebell swing or dumbbell RDL","Alternating reverse lunge holding weight"]}
+};
 
 const SUBS={
 "Barbell bench press":["Dumbbell bench press","Machine chest press","Push-up"],
@@ -322,7 +354,7 @@ function renderHome(){
 }
 function renderWeeklyScore(){
  const now=new Date(),ago=new Date(now-6*86400000);ago.setHours(0,0,0,0);
- const sessions=state.completed.filter(x=>new Date(x.date)>=ago).length;
+ const sessions=state.completed.filter(x=>new Date(x.date)>=ago&&x.type!=="hiit").length;
  const logs=state.dailyLogs.filter(x=>new Date(x.date+"T00:00:00")>=ago);
  const avgSteps=logs.length?Math.round(logs.reduce((a,b)=>a+(Number(b.steps)||0),0)/logs.length):0;
  const proteinDays=logs.filter(x=>Number(x.protein)>=Number(state.settings.proteinTarget||160)).length;
@@ -361,8 +393,9 @@ function renderAchievements(){
  const loss=Number(state.settings.startWeight)-latestWeight();
  if(state.completed.length>=1)a.push("🏁 First workout logged");
  if(state.completed.length>=10)a.push("🔟 10 workouts completed");
+ if(state.completed.some(x=>x.type==="hiit"))a.push("⚡ First HIIT completed");
  const ago=new Date(Date.now()-7*86400000);
- if(state.completed.filter(x=>new Date(x.date)>=ago).length>=4)a.push("✅ 4/4 sessions this week");
+ if(state.completed.filter(x=>new Date(x.date)>=ago&&x.type!=="hiit").length>=4)a.push("✅ 4/4 strength sessions this week");
  if(loss>=5)a.push("⬇️ First 5 kg lost");
  if(latestWeight()<=Number(state.settings.goalWeight)+0.5)a.push("🎯 Goal weight reached");
  const dates=[...state.dailyLogs].filter(x=>Number(x.steps)>=Number(state.settings.stepTarget||8000)).map(x=>x.date).sort();
@@ -376,6 +409,29 @@ function renderAchievements(){
 
 function populateSessions(){const b=BLOCKS[currentBlockIndex()];sessionSelect.innerHTML=b.sessions.map((s,i)=>`<option value="${i}">${i+1}. ${s.name}</option>`).join("")}
 let workoutStartTs=null;
+
+function renderHIIT(){
+ workoutStartTs=Date.now();
+ const h=HIITS[hiitSelect.value];
+ let html=`<div class="card"><h2>${h.name}</h2>
+ <div class="muted small">${h.equipment} • ${h.duration} minutes total</div>
+ <div class="tag" style="margin-top:8px">Aim RPE 7–9, not an all-out sprint</div></div>
+ <div class="card"><h2>Warm-up</h2>${h.warmup.map((x,i)=>`<div class="row"><div><b>${i+1}. ${x}</b></div></div>`).join("")}</div>
+ <div class="card"><h2>Main interval circuit</h2>
+ <p class="muted small">${h.rounds} rounds. Do each movement for <b>${h.work}</b>, then take <b>${h.rest}</b> before moving on. One circuit round is about 4 minutes.</p>
+ ${h.moves.map((x,i)=>`<div class="exercise"><div class="exercise-name">${i+1}. ${x}</div><div class="muted small">${h.work} work • ${h.rest} transition/rest</div>${h.equipment!=="Bodyweight only"?`<div class="field" style="margin-top:8px"><label>Weight used (kg, optional)</label><input id="hiitWeight${i}" type="number" step=".5" inputmode="decimal"></div>`:""}</div>`).join("")}
+ <div class="field"><label>HIIT notes</label><textarea id="hiitNotes" placeholder="How did it feel? Any substitutions?"></textarea></div>
+ <button class="btn primary full" onclick="saveHIIT()">Finish & log HIIT</button></div>`;
+ workoutArea.innerHTML=html;
+}
+function saveHIIT(){
+ const h=HIITS[hiitSelect.value],date=new Date().toISOString();
+ const durationSec=workoutStartTs?Math.max(0,Math.round((Date.now()-workoutStartTs)/1000)):h.duration*60;
+ const weights=h.equipment==="Bodyweight only"?[]:h.moves.map((m,i)=>({move:m,weight:Number(document.getElementById(`hiitWeight${i}`)?.value)||null}));
+ state.completed.push({date,session:h.name,block:currentBlockIndex(),durationSec,notes:(document.getElementById("hiitNotes")?.value||"").trim(),type:"hiit",hiit:{key:hiitSelect.value,weights}});
+ save();toast("HIIT session saved");renderHome();renderProgress();workoutArea.innerHTML="";
+}
+
 function renderWorkout(){
  workoutStartTs=Date.now();
  const bi=currentBlockIndex(),si=Number(sessionSelect.value),s=BLOCKS[bi].sessions[si],warm=warmupFor(s);
@@ -529,6 +585,40 @@ let timerSecs=120,timerRunning=false,timerInt=null;
 function setTimer(s){timerSecs=s;timerRunning=false;clearInterval(timerInt);timerBtn.textContent="Start";updateTimer()}
 function updateTimer(){timerDisplay.textContent=`${String(Math.floor(timerSecs/60)).padStart(2,"0")}:${String(timerSecs%60).padStart(2,"0")}`}
 function toggleTimer(){if(timerRunning){timerRunning=false;clearInterval(timerInt);timerBtn.textContent="Start";return}timerRunning=true;timerBtn.textContent="Pause";timerInt=setInterval(()=>{timerSecs--;updateTimer();if(timerSecs<=0){clearInterval(timerInt);timerRunning=false;timerBtn.textContent="Start";if(navigator.vibrate)navigator.vibrate([200,100,200]);toast("Rest complete")}},1000)}
+
+function restartProgramme(){
+ if(!confirm("Restart the programme at Block 1, Week 1 from today? Your existing history and logs will be kept."))return;
+ state.settings.startDate=todayISO();
+ save();
+ setStartDate.value=state.settings.startDate;
+ renderHome();populateSessions();workoutArea.innerHTML="";
+ toast("Programme restarted at Block 1, Week 1");
+}
+async function clearPhotoDb(){
+ return new Promise(resolve=>{
+  if(!window.indexedDB){resolve();return}
+  try{
+   if(photoDb){photoDb.close();photoDb=null}
+   const req=indexedDB.deleteDatabase("GymCoachPhotos");
+   req.onsuccess=req.onerror=req.onblocked=()=>resolve();
+  }catch(e){resolve()}
+ });
+}
+async function fullAppReset(){
+ const first=confirm("This will permanently erase ALL Gym Coach data on this device. Continue?");
+ if(!first)return;
+ const second=confirm("Final confirmation: delete workout history, nutrition logs, weigh-ins, recovery data and progress photos?");
+ if(!second)return;
+ localStorage.removeItem("gymCoachV2");
+ await clearPhotoDb();
+ state=JSON.parse(JSON.stringify(defaults));
+ state.settings.startDate=todayISO();
+ save();
+ workoutArea.innerHTML="";
+ init();
+ toast("Full reset complete — Block 1, Week 1");
+}
+
 function saveSettings(){
  state.settings.startWeight=Number(setStartWeight.value)||81;state.settings.goalWeight=Number(setGoalWeight.value)||71;state.settings.startDate=setStartDate.value||state.settings.startDate;
  state.settings.fatLossCalories=Number(setFatLossCalories.value)||2100;state.settings.maintenanceCalories=Number(setMaintenanceCalories.value)||2500;
