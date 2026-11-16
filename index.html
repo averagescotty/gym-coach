@@ -38,7 +38,7 @@ canvas{width:100%;height:210px;background:#0f141a;border-radius:14px}.timer{font
 </style>
 </head>
 <body>
-<header class="top"><h1>Gym Coach</h1><p>Sustainable fat loss • progressive strength • v2.3</p></header>
+<header class="top"><h1>Gym Coach</h1><p>Sustainable fat loss • progressive strength • v2.4</p></header>
 <main>
 <section id="home" class="screen active">
  <div class="card hero">
@@ -193,24 +193,35 @@ canvas{width:100%;height:210px;background:#0f141a;border-radius:14px}.timer{font
 <script>
 const BLOCKS=[
 {name:"Block 1 — Base Strength",sessions:[
-{name:"Upper Strength",focus:"Strength",ex:[["Barbell bench press",3,"6–8","upper"],["Chest-supported row",3,"8–10","upper"],["Overhead press",3,"6–8","upper"],["Lat pulldown",3,"8–10","upper"],["Incline dumbbell press",2,"10–12","upper"],["Farmer carry",3,"30–40 m","carry"]]},
-{name:"Lower Strength",focus:"Strength",ex:[["Back squat",3,"6–8","lower"],["Romanian deadlift",3,"8–10","lower"],["Bulgarian split squat",3,"8–10/leg","lower"],["Leg curl",3,"10–12","lower"],["Standing calf raise",3,"12–15","lower"],["Plank",3,"45–60 s","core"]]},
-{name:"Conditioning + Power",focus:"Conditioning",ex:[["Kettlebell swing",4,"12","lower"],["Dumbbell push press",3,"8","upper"],["Goblet squat",3,"12","lower"],["Cable row",3,"12","upper"],["Bike / rower intervals",8,"45s hard / 75s easy","conditioning"],["Easy cooldown",1,"8–10 min","conditioning"]]},
-{name:"Full Body",focus:"Strength + conditioning",ex:[["Trap-bar deadlift",3,"5–6","lower"],["Dumbbell bench press",3,"8–10","upper"],["Leg press",3,"10–12","lower"],["Seated cable row",3,"8–10","upper"],["Lat pulldown",2,"10–12","upper"],["Lateral raise",2,"12–15","upper"],["Incline walk",1,"12 min","conditioning"]]}
+{slot:1,variant:"A",name:"Workout 1A • Upper Strength",focus:"Strength",ex:[["Barbell bench press",3,"6–8","upper"],["Chest-supported row",3,"8–10","upper"],["Overhead press",3,"6–8","upper"],["Lat pulldown",3,"8–10","upper"],["Incline dumbbell press",2,"10–12","upper"],["Farmer carry",3,"30–40 m","carry"]]},
+{slot:1,variant:"B",name:"Workout 1B • Upper Strength",focus:"Strength",ex:[["Incline dumbbell press",3,"6–8","upper"],["Seated cable row",3,"8–10","upper"],["Landmine press",3,"8–10/side","upper"],["Assisted pull-up",3,"6–10","upper"],["Machine chest press",2,"10–12","upper"],["Face pull",2,"12–15","upper"]]},
+{slot:2,variant:"A",name:"Workout 2A • Lower Strength",focus:"Strength",ex:[["Back squat",3,"6–8","lower"],["Romanian deadlift",3,"8–10","lower"],["Bulgarian split squat",3,"8–10/leg","lower"],["Leg curl",3,"10–12","lower"],["Standing calf raise",3,"12–15","lower"],["Plank",3,"45–60 s","core"]]},
+{slot:2,variant:"B",name:"Workout 2B • Lower Strength",focus:"Strength",ex:[["Hack squat",3,"6–8","lower"],["Hip thrust",3,"8–10","lower"],["Reverse lunge",3,"8–10/leg","lower"],["Seated leg curl",3,"10–12","lower"],["Calf press",3,"12–15","lower"],["Pallof press",3,"10–12/side","core"]]},
+{slot:3,variant:"A",name:"Workout 3A • Power + Conditioning",focus:"Conditioning",ex:[["Kettlebell swing",4,"12","lower"],["Dumbbell push press",3,"8","upper"],["Goblet squat",3,"12","lower"],["Cable row",3,"12","upper"],["Bike / rower intervals",8,"45s hard / 75s easy","conditioning"],["Easy cooldown",1,"8–10 min","conditioning"]]},
+{slot:3,variant:"B",name:"Workout 3B • Athletic Conditioning",focus:"Conditioning",ex:[["Medicine-ball slam",4,"8–10","conditioning"],["Dumbbell thruster",3,"10","conditioning"],["Kettlebell deadlift",3,"10–12","lower"],["Single-arm cable row",3,"10/side","upper"],["Incline treadmill intervals",8,"45s hard / 75s easy","conditioning"],["Easy cooldown",1,"8–10 min","conditioning"]]},
+{slot:4,variant:"A",name:"Workout 4A • Full Body",focus:"Strength + conditioning",ex:[["Trap-bar deadlift",3,"5–6","lower"],["Dumbbell bench press",3,"8–10","upper"],["Leg press",3,"10–12","lower"],["Seated cable row",3,"8–10","upper"],["Lat pulldown",2,"10–12","upper"],["Lateral raise",2,"12–15","upper"],["Incline walk",1,"12 min","conditioning"]]},
+{slot:4,variant:"B",name:"Workout 4B • Full Body",focus:"Strength + conditioning",ex:[["Front squat",3,"6–8","lower"],["Machine chest press",3,"8–10","upper"],["Hip thrust",3,"8–10","lower"],["Chest-supported row",3,"8–10","upper"],["Assisted pull-up",2,"8–10","upper"],["Cable lateral raise",2,"12–15","upper"],["Bike steady effort",1,"12 min","conditioning"]]}
 ]},
 {name:"Block 2 — Volume",sessions:[
-{name:"Upper Volume",focus:"Hypertrophy",ex:[["Incline barbell press",3,"8–10","upper"],["Single-arm cable row",3,"10–12","upper"],["Seated dumbbell press",3,"8–10","upper"],["Neutral-grip pulldown",3,"10–12","upper"],["Cable fly",2,"12–15","upper"],["Face pull",2,"12–15","upper"]]},
-{name:"Lower Volume",focus:"Hypertrophy",ex:[["Front squat or hack squat",3,"8–10","lower"],["Hip thrust",3,"8–10","lower"],["Walking lunge",3,"10/leg","lower"],["Seated leg curl",3,"10–12","lower"],["Calf press",3,"12–15","lower"],["Dead bug",3,"10/side","core"]]},
-{name:"Conditioning Circuit",focus:"Conditioning",ex:[["Sled push or incline treadmill",5,"45 s","conditioning"],["Kettlebell deadlift",4,"10","lower"],["Push-up",4,"AMRAP-2","upper"],["Cable row",4,"10","upper"],["Bike / rower intervals",10,"30s hard / 60s easy","conditioning"]]},
-{name:"Full Body Volume",focus:"Hypertrophy",ex:[["Romanian deadlift",3,"8","lower"],["Machine chest press",3,"10","upper"],["Leg press",3,"12","lower"],["Chest-supported row",3,"10","upper"],["Assisted pull-up",3,"8–10","upper"],["Cable curl + rope pressdown",2,"12 each","upper"]]}
+{slot:1,variant:"A",name:"Workout 1A • Upper Volume",focus:"Hypertrophy",ex:[["Incline barbell press",3,"8–10","upper"],["Single-arm cable row",3,"10–12","upper"],["Seated dumbbell press",3,"8–10","upper"],["Neutral-grip pulldown",3,"10–12","upper"],["Cable fly",2,"12–15","upper"],["Face pull",2,"12–15","upper"]]},
+{slot:1,variant:"B",name:"Workout 1B • Upper Volume",focus:"Hypertrophy",ex:[["Machine chest press",3,"8–12","upper"],["Chest-supported row",3,"8–12","upper"],["Machine shoulder press",3,"8–12","upper"],["Assisted pull-up",3,"8–12","upper"],["Incline cable fly",2,"12–15","upper"],["Cable lateral raise",2,"12–15","upper"]]},
+{slot:2,variant:"A",name:"Workout 2A • Lower Volume",focus:"Hypertrophy",ex:[["Front squat or hack squat",3,"8–10","lower"],["Hip thrust",3,"8–10","lower"],["Walking lunge",3,"10/leg","lower"],["Seated leg curl",3,"10–12","lower"],["Calf press",3,"12–15","lower"],["Dead bug",3,"10/side","core"]]},
+{slot:2,variant:"B",name:"Workout 2B • Lower Volume",focus:"Hypertrophy",ex:[["Leg press",3,"10–12","lower"],["Dumbbell Romanian deadlift",3,"8–12","lower"],["Step-up",3,"10/leg","lower"],["Lying leg curl",3,"10–12","lower"],["Standing calf raise",3,"12–15","lower"],["Cable crunch",3,"10–15","core"]]},
+{slot:3,variant:"A",name:"Workout 3A • Conditioning Circuit",focus:"Conditioning",ex:[["Sled push or incline treadmill",5,"45 s","conditioning"],["Kettlebell deadlift",4,"10","lower"],["Push-up",4,"AMRAP-2","upper"],["Cable row",4,"10","upper"],["Bike / rower intervals",10,"30s hard / 60s easy","conditioning"]]},
+{slot:3,variant:"B",name:"Workout 3B • Conditioning Circuit",focus:"Conditioning",ex:[["Incline treadmill intervals",8,"45s hard / 75s easy","conditioning"],["Goblet squat",4,"10","lower"],["Dumbbell push press",4,"8","upper"],["TRX row",4,"10–12","upper"],["Farmer carry",4,"30 m","carry"]]},
+{slot:4,variant:"A",name:"Workout 4A • Full Body Volume",focus:"Hypertrophy",ex:[["Romanian deadlift",3,"8","lower"],["Machine chest press",3,"10","upper"],["Leg press",3,"12","lower"],["Chest-supported row",3,"10","upper"],["Assisted pull-up",3,"8–10","upper"],["Cable curl + rope pressdown",2,"12 each","upper"]]},
+{slot:4,variant:"B",name:"Workout 4B • Full Body Volume",focus:"Hypertrophy",ex:[["Hack squat",3,"10","lower"],["Dumbbell bench press",3,"8–10","upper"],["Hip thrust",3,"10","lower"],["Seated cable row",3,"10","upper"],["Neutral-grip pulldown",3,"10","upper"],["Hammer curl + overhead cable extension",2,"12 each","upper"]]}
 ]},
 {name:"Block 3 — Strength Refresh",sessions:[
-{name:"Upper Heavy",focus:"Strength",ex:[["Close-grip bench press",4,"5–6","upper"],["Barbell row",4,"6–8","upper"],["Landmine press",3,"8/side","upper"],["Pull-up or pulldown",3,"6–8","upper"],["Dumbbell incline press",2,"8–10","upper"]]},
-{name:"Lower Heavy",focus:"Strength",ex:[["Trap-bar deadlift",4,"4–6","lower"],["Pause squat",3,"5–6","lower"],["Reverse lunge",3,"8/leg","lower"],["Leg curl",3,"8–10","lower"],["Calf raise",3,"10–12","lower"],["Pallof press",3,"10/side","core"]]},
-{name:"Conditioning",focus:"Conditioning",ex:[["Medicine-ball slam",4,"8","conditioning"],["Kettlebell swing",4,"10","lower"],["Dumbbell thruster",3,"10","conditioning"],["Rower intervals",10,"40s hard / 80s easy","conditioning"],["Easy cooldown",1,"10 min","conditioning"]]},
-{name:"Full Body",focus:"Strength",ex:[["Front squat",3,"6–8","lower"],["Dumbbell bench press",3,"6–8","upper"],["Romanian deadlift",3,"8","lower"],["Seated row",3,"8","upper"],["Pulldown",3,"8","upper"],["Incline walk",1,"15 min","conditioning"]]}
+{slot:1,variant:"A",name:"Workout 1A • Upper Heavy",focus:"Strength",ex:[["Close-grip bench press",4,"5–6","upper"],["Barbell row",4,"6–8","upper"],["Landmine press",3,"8/side","upper"],["Pull-up or pulldown",3,"6–8","upper"],["Dumbbell incline press",2,"8–10","upper"]]},
+{slot:1,variant:"B",name:"Workout 1B • Upper Heavy",focus:"Strength",ex:[["Flat dumbbell press",4,"5–8","upper"],["Chest-supported row",4,"6–8","upper"],["Machine shoulder press",3,"6–8","upper"],["Neutral-grip pulldown",3,"6–8","upper"],["Cable fly",2,"10–12","upper"]]},
+{slot:2,variant:"A",name:"Workout 2A • Lower Heavy",focus:"Strength",ex:[["Trap-bar deadlift",4,"4–6","lower"],["Pause squat",3,"5–6","lower"],["Reverse lunge",3,"8/leg","lower"],["Leg curl",3,"8–10","lower"],["Calf raise",3,"10–12","lower"],["Pallof press",3,"10/side","core"]]},
+{slot:2,variant:"B",name:"Workout 2B • Lower Heavy",focus:"Strength",ex:[["Hack squat",4,"5–8","lower"],["Romanian deadlift",3,"6–8","lower"],["Bulgarian split squat",3,"8/leg","lower"],["Seated leg curl",3,"8–10","lower"],["Calf press",3,"10–12","lower"],["Cable crunch",3,"10–12","core"]]},
+{slot:3,variant:"A",name:"Workout 3A • Conditioning",focus:"Conditioning",ex:[["Medicine-ball slam",4,"8","conditioning"],["Kettlebell swing",4,"10","lower"],["Dumbbell thruster",3,"10","conditioning"],["Rower intervals",10,"40s hard / 80s easy","conditioning"],["Easy cooldown",1,"10 min","conditioning"]]},
+{slot:3,variant:"B",name:"Workout 3B • Conditioning",focus:"Conditioning",ex:[["Sled push",6,"30–40 m","conditioning"],["Goblet squat",4,"10","lower"],["Push-up",4,"8–15","upper"],["TRX row",4,"10–12","upper"],["Bike intervals",10,"40s hard / 80s easy","conditioning"]]},
+{slot:4,variant:"A",name:"Workout 4A • Full Body",focus:"Strength",ex:[["Front squat",3,"6–8","lower"],["Dumbbell bench press",3,"6–8","upper"],["Romanian deadlift",3,"8","lower"],["Seated row",3,"8","upper"],["Pulldown",3,"8","upper"],["Incline walk",1,"15 min","conditioning"]]},
+{slot:4,variant:"B",name:"Workout 4B • Full Body",focus:"Strength",ex:[["Leg press",3,"8–10","lower"],["Incline barbell press",3,"6–8","upper"],["Hip thrust",3,"8","lower"],["Chest-supported row",3,"8","upper"],["Assisted pull-up",3,"6–8","upper"],["Bike steady effort",1,"15 min","conditioning"]]}
 ]}];
-
 
 const HIITS={
  bw20:{name:"Bodyweight HIIT • 20 min",duration:20,equipment:"Bodyweight only",warmup:["2 min brisk march / easy jog","10 air squats + 10 alternating reverse lunges","8 incline or regular push-ups + 20 sec easy mountain climbers"],rounds:4,work:"40 sec",rest:"20 sec",moves:["Squat thrusts (step back for low impact)","Alternating reverse lunges","Push-ups (incline if needed)","Mountain climbers"]},
@@ -221,18 +232,77 @@ const HIITS={
 
 const SUBS={
 "Barbell bench press":["Dumbbell bench press","Machine chest press","Push-up"],
-"Chest-supported row":["Seated cable row","Single-arm cable row","Barbell row"],
-"Overhead press":["Seated dumbbell press","Landmine press","Machine shoulder press"],
+"Incline dumbbell press":["Incline barbell press","Machine chest press","Incline cable press"],
+"Seated cable row":["Chest-supported row","Single-arm cable row","TRX row"],
+"Chest-supported row":["Seated cable row","Barbell row","Single-arm dumbbell row"],
+"Overhead press":["Seated dumbbell press","Machine shoulder press","Landmine press"],
+"Landmine press":["Seated dumbbell press","Machine shoulder press","Overhead press"],
 "Lat pulldown":["Assisted pull-up","Neutral-grip pulldown","Single-arm pulldown"],
+"Assisted pull-up":["Lat pulldown","Neutral-grip pulldown","Single-arm pulldown"],
+"Neutral-grip pulldown":["Lat pulldown","Assisted pull-up","Single-arm pulldown"],
+"Machine chest press":["Dumbbell bench press","Barbell bench press","Push-up"],
+"Face pull":["Reverse pec deck","Band face pull","Rear-delt cable fly"],
+"Farmer carry":["Suitcase carry","Trap-bar carry","Heavy dumbbell hold"],
 "Back squat":["Hack squat","Leg press","Goblet squat"],
-"Romanian deadlift":["Hip thrust","Kettlebell deadlift","Back extension"],
-"Bulgarian split squat":["Reverse lunge","Walking lunge","Leg press"],
-"Trap-bar deadlift":["Romanian deadlift","Kettlebell deadlift","Hip thrust"],
+"Hack squat":["Leg press","Back squat","Goblet squat"],
 "Front squat or hack squat":["Leg press","Goblet squat","Back squat"],
 "Front squat":["Hack squat","Leg press","Goblet squat"],
 "Pause squat":["Hack squat","Leg press","Back squat"],
+"Romanian deadlift":["Dumbbell Romanian deadlift","Hip thrust","Back extension"],
+"Dumbbell Romanian deadlift":["Romanian deadlift","Hip thrust","Kettlebell deadlift"],
+"Hip thrust":["Romanian deadlift","Glute bridge","Back extension"],
+"Bulgarian split squat":["Reverse lunge","Walking lunge","Step-up"],
+"Reverse lunge":["Walking lunge","Bulgarian split squat","Step-up"],
+"Walking lunge":["Reverse lunge","Bulgarian split squat","Step-up"],
+"Step-up":["Reverse lunge","Walking lunge","Leg press"],
 "Leg press":["Hack squat","Goblet squat","Walking lunge"],
-"Dumbbell bench press":["Machine chest press","Barbell bench press","Push-up"]
+"Leg curl":["Seated leg curl","Lying leg curl","Stability-ball leg curl"],
+"Seated leg curl":["Lying leg curl","Leg curl","Stability-ball leg curl"],
+"Lying leg curl":["Seated leg curl","Leg curl","Stability-ball leg curl"],
+"Standing calf raise":["Calf press","Seated calf raise","Single-leg calf raise"],
+"Calf press":["Standing calf raise","Seated calf raise","Single-leg calf raise"],
+"Calf raise":["Calf press","Standing calf raise","Seated calf raise"],
+"Plank":["Dead bug","Pallof press","Cable crunch"],
+"Pallof press":["Plank","Dead bug","Cable crunch"],
+"Dead bug":["Plank","Pallof press","Cable crunch"],
+"Cable crunch":["Plank","Dead bug","Pallof press"],
+"Kettlebell swing":["Dumbbell swing","Kettlebell deadlift","Rower sprint"],
+"Kettlebell deadlift":["Dumbbell Romanian deadlift","Romanian deadlift","Hip thrust"],
+"Dumbbell push press":["Landmine press","Machine shoulder press","Dumbbell thruster"],
+"Goblet squat":["Leg press","Hack squat","Bodyweight squat"],
+"Cable row":["Seated cable row","TRX row","Chest-supported row"],
+"Medicine-ball slam":["Battle rope slam","Dumbbell thruster","Rower sprint"],
+"Dumbbell thruster":["Dumbbell push press","Goblet squat","Medicine-ball slam"],
+"Trap-bar deadlift":["Romanian deadlift","Kettlebell deadlift","Hip thrust"],
+"Dumbbell bench press":["Machine chest press","Barbell bench press","Push-up"],
+"Lateral raise":["Cable lateral raise","Machine lateral raise","Lean-away dumbbell lateral raise"],
+"Cable lateral raise":["Lateral raise","Machine lateral raise","Lean-away dumbbell lateral raise"],
+"Incline barbell press":["Incline dumbbell press","Machine chest press","Cable press"],
+"Single-arm cable row":["Seated cable row","Single-arm dumbbell row","Chest-supported row"],
+"Seated dumbbell press":["Machine shoulder press","Landmine press","Overhead press"],
+"Cable fly":["Pec deck","Dumbbell fly","Push-up"],
+"Incline cable fly":["Cable fly","Pec deck","Incline dumbbell press"],
+"Machine shoulder press":["Seated dumbbell press","Landmine press","Overhead press"],
+"Push-up":["Machine chest press","Dumbbell bench press","Cable press"],
+"TRX row":["Cable row","Seated cable row","Chest-supported row"],
+"Barbell row":["Chest-supported row","Seated cable row","Single-arm dumbbell row"],
+"Close-grip bench press":["Dumbbell bench press","Machine chest press","Cable pressdown"],
+"Pull-up or pulldown":["Assisted pull-up","Lat pulldown","Neutral-grip pulldown"],
+"Dumbbell incline press":["Incline dumbbell press","Incline barbell press","Machine chest press"],
+"Flat dumbbell press":["Dumbbell bench press","Barbell bench press","Machine chest press"],
+"Seated row":["Seated cable row","Chest-supported row","TRX row"],
+"Pulldown":["Lat pulldown","Neutral-grip pulldown","Assisted pull-up"],
+"Cable curl + rope pressdown":["Hammer curl + overhead cable extension","Dumbbell curl + cable pressdown","Machine curl + dip machine"],
+"Hammer curl + overhead cable extension":["Cable curl + rope pressdown","Dumbbell curl + cable pressdown","Machine curl + dip machine"],
+"Bike / rower intervals":["Incline treadmill intervals","Cross-trainer intervals","Sled push"],
+"Incline treadmill intervals":["Bike intervals","Rower intervals","Cross-trainer intervals"],
+"Rower intervals":["Bike intervals","Incline treadmill intervals","Cross-trainer intervals"],
+"Bike intervals":["Rower intervals","Incline treadmill intervals","Cross-trainer intervals"],
+"Sled push or incline treadmill":["Incline treadmill intervals","Bike intervals","Rower intervals"],
+"Sled push":["Incline treadmill intervals","Bike intervals","Rower intervals"],
+"Easy cooldown":["Easy bike","Easy treadmill walk","Easy cross-trainer"],
+"Incline walk":["Bike steady effort","Cross-trainer steady effort","Outdoor brisk walk"],
+"Bike steady effort":["Incline walk","Cross-trainer steady effort","Outdoor brisk walk"]
 };
 
 const defaults={history:[],checkins:[],completed:[],recoveries:[],dailyLogs:[],settings:{startWeight:81,goalWeight:71,startDate:new Date().toISOString().slice(0,10),fatLossCalories:2100,maintenanceCalories:2500,proteinTarget:160,stepTarget:8000}};
@@ -349,12 +419,18 @@ function renderHome(){
  blockSummary.innerHTML=`<div class="big" style="font-size:20px">${block.name}</div><div class="muted small">Programme week ${currentWeek()} • block week ${weekInBlock()}/4</div>${deload?`<div class="tag" style="margin-top:7px">DELOAD</div><div class="muted small" style="margin-top:5px">${deloadReason()} Use ~10% less load and roughly one fewer working set.</div>`:""}`;
  const lastW=state.checkins.length?state.checkins[state.checkins.length-1].weight:state.settings.startWeight,total=state.settings.startWeight-state.settings.goalWeight,done=state.settings.startWeight-lastW,pct=Math.max(0,Math.min(100,total?done/total*100:0));
  homeWeight.innerHTML=`<div class="row"><div><b>${Number(lastW).toFixed(1)} kg</b><div class="muted small">current</div></div><div style="text-align:right"><b>${state.settings.goalWeight} kg</b><div class="muted small">goal</div></div></div><div class="progress"><div style="width:${pct}%"></div></div><div class="muted small" style="margin-top:6px">${pct.toFixed(0)}% of goal completed</div>`;
- weekSessions.innerHTML=block.sessions.map((s,i)=>`<div class="session-card"><b>${i+1}. ${s.name}</b><span class="tag">${s.focus}</span><span class="tag">${s.ex.length} exercises</span></div>`).join("");
+ weekSessions.innerHTML=[1,2,3,4].map(slot=>{
+ const pair=block.sessions.filter(s=>s.slot===slot);
+ return `<div class="session-card"><b>Workout ${slot} — choose A or B</b>${pair.map(s=>`<div style="margin-top:7px"><span class="tag">${s.variant}</span> ${s.name.replace(/^Workout \d[A-B] • /,"")} <span class="muted small">• ${s.ex.length} exercises</span></div>`).join("")}</div>`;
+}).join("");
  populateSessions(); renderWeeklyScore(); renderCoach(); renderAchievements(); loadDailyLogForm();
 }
 function renderWeeklyScore(){
  const now=new Date(),ago=new Date(now-6*86400000);ago.setHours(0,0,0,0);
- const sessions=state.completed.filter(x=>new Date(x.date)>=ago&&x.type!=="hiit").length;
+ const strengthDone=state.completed.filter(x=>new Date(x.date)>=ago&&x.type!=="hiit");
+ const slotted=[...new Set(strengthDone.filter(x=>x.slot).map(x=>x.slot))].length;
+ const legacy=strengthDone.filter(x=>!x.slot).length;
+ const sessions=Math.min(4,slotted+legacy);
  const logs=state.dailyLogs.filter(x=>new Date(x.date+"T00:00:00")>=ago);
  const avgSteps=logs.length?Math.round(logs.reduce((a,b)=>a+(Number(b.steps)||0),0)/logs.length):0;
  const proteinDays=logs.filter(x=>Number(x.protein)>=Number(state.settings.proteinTarget||160)).length;
@@ -395,7 +471,9 @@ function renderAchievements(){
  if(state.completed.length>=10)a.push("🔟 10 workouts completed");
  if(state.completed.some(x=>x.type==="hiit"))a.push("⚡ First HIIT completed");
  const ago=new Date(Date.now()-7*86400000);
- if(state.completed.filter(x=>new Date(x.date)>=ago&&x.type!=="hiit").length>=4)a.push("✅ 4/4 strength sessions this week");
+ const weekStrength=state.completed.filter(x=>new Date(x.date)>=ago&&x.type!=="hiit");
+ const weekSlots=[...new Set(weekStrength.filter(x=>x.slot).map(x=>x.slot))].length;
+ if(weekSlots>=4||weekStrength.filter(x=>!x.slot).length>=4)a.push("✅ 4/4 strength sessions this week");
  if(loss>=5)a.push("⬇️ First 5 kg lost");
  if(latestWeight()<=Number(state.settings.goalWeight)+0.5)a.push("🎯 Goal weight reached");
  const dates=[...state.dailyLogs].filter(x=>Number(x.steps)>=Number(state.settings.stepTarget||8000)).map(x=>x.date).sort();
@@ -407,7 +485,13 @@ function renderAchievements(){
  achievements.innerHTML=a.length?a.map(x=>`<div class="tag" style="font-size:12px;padding:7px 9px">${x}</div>`).join(""):`<div class="muted small">Your first achievements will appear as you train and log consistently.</div>`;
 }
 
-function populateSessions(){const b=BLOCKS[currentBlockIndex()];sessionSelect.innerHTML=b.sessions.map((s,i)=>`<option value="${i}">${i+1}. ${s.name}</option>`).join("")}
+function populateSessions(){
+ const b=BLOCKS[currentBlockIndex()];
+ sessionSelect.innerHTML=[1,2,3,4].map(slot=>{
+  const options=b.sessions.map((s,i)=>({s,i})).filter(x=>x.s.slot===slot).map(x=>`<option value="${x.i}">${x.s.name}</option>`).join("");
+  return `<optgroup label="Workout ${slot} — choose A or B">${options}</optgroup>`;
+ }).join("");
+}
 let workoutStartTs=null;
 
 function renderHIIT(){
@@ -471,7 +555,7 @@ function saveWorkout(si){
   }
  });
  const durationSec=workoutStartTs?Math.max(0,Math.round((Date.now()-workoutStartTs)/1000)):null;
- state.completed.push({date,session:s.name,block:bi,durationSec,notes:(document.getElementById("sessionNotes")?.value||"").trim()});
+ state.completed.push({date,session:s.name,block:bi,slot:s.slot,variant:s.variant,durationSec,notes:(document.getElementById("sessionNotes")?.value||"").trim()});
  state.recoveries.push({date,session:s.name,sleep:Number(sleep.value),energy:Number(energy.value),soreness:Number(soreness.value),score:rec.score});
  save();toast("Workout saved");renderHome();renderProgress();workoutArea.innerHTML="";
 }
