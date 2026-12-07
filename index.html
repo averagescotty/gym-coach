@@ -38,22 +38,23 @@ canvas{width:100%;height:210px;background:#0f141a;border-radius:14px}.timer{font
 </style>
 </head>
 <body>
-<header class="top"><h1>Gym Coach</h1><p>Sustainable fat loss • progressive strength • v2.4</p></header>
+<header class="top"><h1>Gym Coach</h1><p>Sustainable fat loss • flexible training • v2.5</p></header>
 <main>
 <section id="home" class="screen active">
  <div class="card hero">
   <div class="muted small" id="modeLabel">DAILY TARGET</div><div class="big" id="heroCalories">2,100 kcal</div>
-  <div class="grid3" style="margin-top:11px"><div class="metric"><b id="heroProtein">160g</b><span>protein</span></div><div class="metric"><b id="heroSteps">8,000</b><span>steps</span></div><div class="metric"><b>4×</b><span>gym / week</span></div></div>
+  <div class="grid3" style="margin-top:11px"><div class="metric"><b id="heroProtein">160g</b><span>protein</span></div><div class="metric"><b id="heroSteps">5,000</b><span>step baseline</span></div><div class="metric"><b>4×</b><span>gym / week</span></div></div>
  </div>
 
  <div class="card">
   <h2>Today's nutrition & activity</h2>
   <div class="grid2">
    <div class="field"><label>Calories</label><input id="dailyCalories" type="number" inputmode="numeric" placeholder="2100"></div>
-   <div class="field"><label>Steps</label><input id="dailySteps" type="number" inputmode="numeric" placeholder="8000"></div>
+   <div class="field"><label>Steps</label><input id="dailySteps" type="number" inputmode="numeric" placeholder="5000"></div>
    <div class="field"><label>Protein (g)</label><input id="dailyProtein" type="number" inputmode="numeric" placeholder="160"></div>
    <div class="field"><label>Carbs (g)</label><input id="dailyCarbs" type="number" inputmode="numeric" placeholder="218"></div>
    <div class="field"><label>Fat (g)</label><input id="dailyFat" type="number" inputmode="numeric" placeholder="65"></div>
+   <div class="field"><label>Indoor cardio / purposeful activity (min)</label><input id="dailyCardio" type="number" inputmode="numeric" placeholder="0"></div>
    <div class="field"><label>Date</label><input id="dailyDate" type="date"></div>
   </div>
   <button class="btn primary full" onclick="saveDailyLog()">Save daily log</button>
@@ -61,6 +62,10 @@ canvas{width:100%;height:210px;background:#0f141a;border-radius:14px}.timer{font
  </div>
 
  <div id="coachCard" class="card coach"></div>
+ <div class="card badge-blue">
+  <h2>Low-walking mode</h2>
+  <div class="muted">Your baseline is now <b>5,000 steps/day</b>, not 8,000. Indoor cycling, treadmill, rowing, cross-trainer or a short conditioning session can support activity when getting outside is difficult. The app will judge progress from your weight trend rather than punishing a low-step day.</div>
+ </div>
  <div class="card"><h2>Weekly score</h2><div id="weeklyScore"></div></div>
 <div class="card"><h2>Achievements</h2><div id="achievements"></div></div>
  <div class="card"><h2>Current programme</h2><div id="blockSummary"></div></div>
@@ -156,7 +161,7 @@ canvas{width:100%;height:210px;background:#0f141a;border-radius:14px}.timer{font
    <div class="field"><label>Fat-loss calories</label><input id="setFatLossCalories" type="number" step="50"></div>
    <div class="field"><label>Maintenance calories</label><input id="setMaintenanceCalories" type="number" step="50"></div>
    <div class="field"><label>Protein target (g)</label><input id="setProteinTarget" type="number" step="5"></div>
-   <div class="field"><label>Daily step target</label><input id="setStepTarget" type="number" step="500"></div>
+   <div class="field"><label>Daily step baseline</label><input id="setStepTarget" type="number" step="500"></div>
   </div>
   <button class="btn primary full" onclick="saveSettings()">Save settings</button>
  </div>
@@ -192,35 +197,47 @@ canvas{width:100%;height:210px;background:#0f141a;border-radius:14px}.timer{font
 
 <script>
 const BLOCKS=[
-{name:"Block 1 — Base Strength",sessions:[
-{slot:1,variant:"A",name:"Workout 1A • Upper Strength",focus:"Strength",ex:[["Barbell bench press",3,"6–8","upper"],["Chest-supported row",3,"8–10","upper"],["Overhead press",3,"6–8","upper"],["Lat pulldown",3,"8–10","upper"],["Incline dumbbell press",2,"10–12","upper"],["Farmer carry",3,"30–40 m","carry"]]},
-{slot:1,variant:"B",name:"Workout 1B • Upper Strength",focus:"Strength",ex:[["Incline dumbbell press",3,"6–8","upper"],["Seated cable row",3,"8–10","upper"],["Landmine press",3,"8–10/side","upper"],["Assisted pull-up",3,"6–10","upper"],["Machine chest press",2,"10–12","upper"],["Face pull",2,"12–15","upper"]]},
-{slot:2,variant:"A",name:"Workout 2A • Lower Strength",focus:"Strength",ex:[["Back squat",3,"6–8","lower"],["Romanian deadlift",3,"8–10","lower"],["Bulgarian split squat",3,"8–10/leg","lower"],["Leg curl",3,"10–12","lower"],["Standing calf raise",3,"12–15","lower"],["Plank",3,"45–60 s","core"]]},
-{slot:2,variant:"B",name:"Workout 2B • Lower Strength",focus:"Strength",ex:[["Hack squat",3,"6–8","lower"],["Hip thrust",3,"8–10","lower"],["Reverse lunge",3,"8–10/leg","lower"],["Seated leg curl",3,"10–12","lower"],["Calf press",3,"12–15","lower"],["Pallof press",3,"10–12/side","core"]]},
-{slot:3,variant:"A",name:"Workout 3A • Power + Conditioning",focus:"Conditioning",ex:[["Kettlebell swing",4,"12","lower"],["Dumbbell push press",3,"8","upper"],["Goblet squat",3,"12","lower"],["Cable row",3,"12","upper"],["Bike / rower intervals",8,"45s hard / 75s easy","conditioning"],["Easy cooldown",1,"8–10 min","conditioning"]]},
-{slot:3,variant:"B",name:"Workout 3B • Athletic Conditioning",focus:"Conditioning",ex:[["Medicine-ball slam",4,"8–10","conditioning"],["Dumbbell thruster",3,"10","conditioning"],["Kettlebell deadlift",3,"10–12","lower"],["Single-arm cable row",3,"10/side","upper"],["Incline treadmill intervals",8,"45s hard / 75s easy","conditioning"],["Easy cooldown",1,"8–10 min","conditioning"]]},
-{slot:4,variant:"A",name:"Workout 4A • Full Body",focus:"Strength + conditioning",ex:[["Trap-bar deadlift",3,"5–6","lower"],["Dumbbell bench press",3,"8–10","upper"],["Leg press",3,"10–12","lower"],["Seated cable row",3,"8–10","upper"],["Lat pulldown",2,"10–12","upper"],["Lateral raise",2,"12–15","upper"],["Incline walk",1,"12 min","conditioning"]]},
-{slot:4,variant:"B",name:"Workout 4B • Full Body",focus:"Strength + conditioning",ex:[["Front squat",3,"6–8","lower"],["Machine chest press",3,"8–10","upper"],["Hip thrust",3,"8–10","lower"],["Chest-supported row",3,"8–10","upper"],["Assisted pull-up",2,"8–10","upper"],["Cable lateral raise",2,"12–15","upper"],["Bike steady effort",1,"12 min","conditioning"]]}
+{name:"Block 1 — Rebuild Routine",sessions:[
+{slot:1,category:"Push",variant:"A",name:"Push A • Strength Base",focus:"Push",ex:[["Barbell bench press",3,"6–8","upper"],["Incline dumbbell press",3,"8–10","upper"],["Seated dumbbell press",3,"8–10","upper"],["Cable fly",2,"10–15","upper"],["Lateral raise",2,"12–15","upper"],["Rope pressdown",2,"10–15","upper"]]},
+{slot:1,category:"Push",variant:"B",name:"Push B • Machine Friendly",focus:"Push",ex:[["Machine chest press",3,"8–10","upper"],["Incline machine press",3,"8–12","upper"],["Machine shoulder press",3,"8–10","upper"],["Pec deck",2,"12–15","upper"],["Cable lateral raise",2,"12–15","upper"],["Overhead cable extension",2,"10–15","upper"]]},
+{slot:2,category:"Pull",variant:"A",name:"Pull A • Strength Base",focus:"Pull",ex:[["Lat pulldown",3,"6–10","upper"],["Chest-supported row",3,"8–10","upper"],["Single-arm cable row",3,"8–12/side","upper"],["Face pull",2,"12–15","upper"],["Dumbbell curl",2,"10–15","upper"],["Hammer curl",2,"10–15","upper"]]},
+{slot:2,category:"Pull",variant:"B",name:"Pull B • Busy Gym",focus:"Pull",ex:[["Assisted pull-up",3,"6–10","upper"],["Seated cable row",3,"8–12","upper"],["Single-arm dumbbell row",3,"8–12/side","upper"],["Reverse pec deck",2,"12–15","upper"],["Cable curl",2,"10–15","upper"],["Incline dumbbell curl",2,"10–15","upper"]]},
+{slot:3,category:"Legs",variant:"A",name:"Legs A • Strength Base",focus:"Legs",ex:[["Back squat",3,"6–8","lower"],["Romanian deadlift",3,"8–10","lower"],["Leg press",3,"10–12","lower"],["Leg curl",2,"10–12","lower"],["Standing calf raise",3,"12–15","lower"],["Plank",3,"40–60 s","core"]]},
+{slot:3,category:"Legs",variant:"B",name:"Legs B • Machine Friendly",focus:"Legs",ex:[["Hack squat",3,"8–10","lower"],["Hip thrust",3,"8–10","lower"],["Bulgarian split squat",3,"8–10/leg","lower"],["Seated leg curl",2,"10–12","lower"],["Calf press",3,"12–15","lower"],["Pallof press",3,"10/side","core"]]},
+{slot:4,category:"Full Body",variant:"A",name:"Full Body A • Strength",focus:"Full Body",ex:[["Trap-bar deadlift",3,"5–6","lower"],["Dumbbell bench press",3,"8–10","upper"],["Goblet squat",3,"10–12","lower"],["Seated cable row",3,"8–10","upper"],["Lat pulldown",2,"10–12","upper"],["Farmer carry",3,"30 m","carry"]]},
+{slot:4,category:"Full Body",variant:"B",name:"Full Body B • Machine Friendly",focus:"Full Body",ex:[["Leg press",3,"10","lower"],["Machine chest press",3,"10","upper"],["Hip thrust",3,"10","lower"],["Chest-supported row",3,"10","upper"],["Assisted pull-up",2,"8–10","upper"],["Incline walk",1,"10–15 min","conditioning"]]},
+{slot:5,category:"Power & Conditioning",variant:"A",name:"Power & Conditioning A",focus:"Power + Conditioning",ex:[["Kettlebell swing",4,"10","lower"],["Dumbbell push press",3,"8","upper"],["Medicine-ball slam",4,"8","conditioning"],["Goblet squat",3,"10","lower"],["Rower intervals",8,"40s hard / 80s easy","conditioning"]]},
+{slot:5,category:"Power & Conditioning",variant:"B",name:"Power & Conditioning B",focus:"Power + Conditioning",ex:[["Sled push",6,"20–30 m","conditioning"],["Dumbbell thruster",3,"8–10","conditioning"],["Kettlebell deadlift",3,"10","lower"],["Battle ropes",6,"30s","conditioning"],["Bike intervals",8,"40s hard / 80s easy","conditioning"]]},
+{slot:6,category:"Cardio",variant:"A",name:"Cardio A • Zone 2",focus:"Cardio",ex:[["Incline treadmill walk",1,"25–35 min","conditioning"],["Easy cooldown",1,"5 min","conditioning"]]},
+{slot:6,category:"Cardio",variant:"B",name:"Cardio B • Indoor Mixed",focus:"Cardio",ex:[["Bike steady effort",1,"15 min","conditioning"],["Rower steady effort",1,"10 min","conditioning"],["Cross-trainer steady effort",1,"10 min","conditioning"]]}
 ]},
-{name:"Block 2 — Volume",sessions:[
-{slot:1,variant:"A",name:"Workout 1A • Upper Volume",focus:"Hypertrophy",ex:[["Incline barbell press",3,"8–10","upper"],["Single-arm cable row",3,"10–12","upper"],["Seated dumbbell press",3,"8–10","upper"],["Neutral-grip pulldown",3,"10–12","upper"],["Cable fly",2,"12–15","upper"],["Face pull",2,"12–15","upper"]]},
-{slot:1,variant:"B",name:"Workout 1B • Upper Volume",focus:"Hypertrophy",ex:[["Machine chest press",3,"8–12","upper"],["Chest-supported row",3,"8–12","upper"],["Machine shoulder press",3,"8–12","upper"],["Assisted pull-up",3,"8–12","upper"],["Incline cable fly",2,"12–15","upper"],["Cable lateral raise",2,"12–15","upper"]]},
-{slot:2,variant:"A",name:"Workout 2A • Lower Volume",focus:"Hypertrophy",ex:[["Front squat or hack squat",3,"8–10","lower"],["Hip thrust",3,"8–10","lower"],["Walking lunge",3,"10/leg","lower"],["Seated leg curl",3,"10–12","lower"],["Calf press",3,"12–15","lower"],["Dead bug",3,"10/side","core"]]},
-{slot:2,variant:"B",name:"Workout 2B • Lower Volume",focus:"Hypertrophy",ex:[["Leg press",3,"10–12","lower"],["Dumbbell Romanian deadlift",3,"8–12","lower"],["Step-up",3,"10/leg","lower"],["Lying leg curl",3,"10–12","lower"],["Standing calf raise",3,"12–15","lower"],["Cable crunch",3,"10–15","core"]]},
-{slot:3,variant:"A",name:"Workout 3A • Conditioning Circuit",focus:"Conditioning",ex:[["Sled push or incline treadmill",5,"45 s","conditioning"],["Kettlebell deadlift",4,"10","lower"],["Push-up",4,"AMRAP-2","upper"],["Cable row",4,"10","upper"],["Bike / rower intervals",10,"30s hard / 60s easy","conditioning"]]},
-{slot:3,variant:"B",name:"Workout 3B • Conditioning Circuit",focus:"Conditioning",ex:[["Incline treadmill intervals",8,"45s hard / 75s easy","conditioning"],["Goblet squat",4,"10","lower"],["Dumbbell push press",4,"8","upper"],["TRX row",4,"10–12","upper"],["Farmer carry",4,"30 m","carry"]]},
-{slot:4,variant:"A",name:"Workout 4A • Full Body Volume",focus:"Hypertrophy",ex:[["Romanian deadlift",3,"8","lower"],["Machine chest press",3,"10","upper"],["Leg press",3,"12","lower"],["Chest-supported row",3,"10","upper"],["Assisted pull-up",3,"8–10","upper"],["Cable curl + rope pressdown",2,"12 each","upper"]]},
-{slot:4,variant:"B",name:"Workout 4B • Full Body Volume",focus:"Hypertrophy",ex:[["Hack squat",3,"10","lower"],["Dumbbell bench press",3,"8–10","upper"],["Hip thrust",3,"10","lower"],["Seated cable row",3,"10","upper"],["Neutral-grip pulldown",3,"10","upper"],["Hammer curl + overhead cable extension",2,"12 each","upper"]]}
+{name:"Block 2 — Build Capacity",sessions:[
+{slot:1,category:"Push",variant:"A",name:"Push A • Volume",focus:"Push",ex:[["Incline barbell press",3,"8–10","upper"],["Dumbbell bench press",3,"8–12","upper"],["Landmine press",3,"8–10/side","upper"],["Cable fly",2,"12–15","upper"],["Lateral raise",3,"12–15","upper"],["Rope pressdown",3,"10–15","upper"]]},
+{slot:1,category:"Push",variant:"B",name:"Push B • Volume",focus:"Push",ex:[["Machine chest press",3,"10–12","upper"],["Incline dumbbell press",3,"8–12","upper"],["Machine shoulder press",3,"10–12","upper"],["Pec deck",2,"12–15","upper"],["Cable lateral raise",3,"12–15","upper"],["Overhead cable extension",3,"10–15","upper"]]},
+{slot:2,category:"Pull",variant:"A",name:"Pull A • Volume",focus:"Pull",ex:[["Neutral-grip pulldown",3,"8–12","upper"],["Barbell row",3,"8–10","upper"],["Single-arm cable row",3,"10–12/side","upper"],["Face pull",3,"12–15","upper"],["Cable curl",3,"10–15","upper"],["Hammer curl",2,"12–15","upper"]]},
+{slot:2,category:"Pull",variant:"B",name:"Pull B • Volume",focus:"Pull",ex:[["Assisted pull-up",3,"8–12","upper"],["Chest-supported row",3,"10–12","upper"],["Seated cable row",3,"10–12","upper"],["Reverse pec deck",3,"12–15","upper"],["Incline dumbbell curl",3,"10–15","upper"],["Cable hammer curl",2,"12–15","upper"]]},
+{slot:3,category:"Legs",variant:"A",name:"Legs A • Volume",focus:"Legs",ex:[["Front squat",3,"8–10","lower"],["Hip thrust",3,"8–10","lower"],["Walking lunge",3,"10/leg","lower"],["Seated leg curl",3,"10–12","lower"],["Calf press",3,"12–15","lower"],["Dead bug",3,"10/side","core"]]},
+{slot:3,category:"Legs",variant:"B",name:"Legs B • Volume",focus:"Legs",ex:[["Leg press",3,"10–12","lower"],["Dumbbell Romanian deadlift",3,"8–12","lower"],["Step-up",3,"10/leg","lower"],["Lying leg curl",3,"10–12","lower"],["Standing calf raise",3,"12–15","lower"],["Cable crunch",3,"10–15","core"]]},
+{slot:4,category:"Full Body",variant:"A",name:"Full Body A • Volume",focus:"Full Body",ex:[["Romanian deadlift",3,"8","lower"],["Machine chest press",3,"10","upper"],["Leg press",3,"12","lower"],["Chest-supported row",3,"10","upper"],["Assisted pull-up",3,"8–10","upper"],["Cable curl + rope pressdown",2,"12 each","upper"]]},
+{slot:4,category:"Full Body",variant:"B",name:"Full Body B • Volume",focus:"Full Body",ex:[["Hack squat",3,"10","lower"],["Dumbbell bench press",3,"8–10","upper"],["Hip thrust",3,"10","lower"],["Seated cable row",3,"10","upper"],["Neutral-grip pulldown",3,"10","upper"],["Farmer carry",3,"30 m","carry"]]},
+{slot:5,category:"Power & Conditioning",variant:"A",name:"Power & Conditioning A",focus:"Power + Conditioning",ex:[["Medicine-ball slam",4,"8","conditioning"],["Kettlebell swing",4,"10","lower"],["Dumbbell thruster",3,"10","conditioning"],["Sled push",5,"20–30 m","conditioning"],["Rower intervals",8,"45s hard / 75s easy","conditioning"]]},
+{slot:5,category:"Power & Conditioning",variant:"B",name:"Power & Conditioning B",focus:"Power + Conditioning",ex:[["Dumbbell push press",4,"8","upper"],["Goblet squat",4,"10","lower"],["Battle ropes",6,"30s","conditioning"],["Farmer carry",4,"30 m","carry"],["Bike intervals",8,"45s hard / 75s easy","conditioning"]]},
+{slot:6,category:"Cardio",variant:"A",name:"Cardio A • Zone 2",focus:"Cardio",ex:[["Bike steady effort",1,"30–40 min","conditioning"],["Easy cooldown",1,"5 min","conditioning"]]},
+{slot:6,category:"Cardio",variant:"B",name:"Cardio B • Mixed Machines",focus:"Cardio",ex:[["Rower steady effort",1,"10 min","conditioning"],["Cross-trainer steady effort",1,"15 min","conditioning"],["Incline treadmill walk",1,"15 min","conditioning"]]}
 ]},
 {name:"Block 3 — Strength Refresh",sessions:[
-{slot:1,variant:"A",name:"Workout 1A • Upper Heavy",focus:"Strength",ex:[["Close-grip bench press",4,"5–6","upper"],["Barbell row",4,"6–8","upper"],["Landmine press",3,"8/side","upper"],["Pull-up or pulldown",3,"6–8","upper"],["Dumbbell incline press",2,"8–10","upper"]]},
-{slot:1,variant:"B",name:"Workout 1B • Upper Heavy",focus:"Strength",ex:[["Flat dumbbell press",4,"5–8","upper"],["Chest-supported row",4,"6–8","upper"],["Machine shoulder press",3,"6–8","upper"],["Neutral-grip pulldown",3,"6–8","upper"],["Cable fly",2,"10–12","upper"]]},
-{slot:2,variant:"A",name:"Workout 2A • Lower Heavy",focus:"Strength",ex:[["Trap-bar deadlift",4,"4–6","lower"],["Pause squat",3,"5–6","lower"],["Reverse lunge",3,"8/leg","lower"],["Leg curl",3,"8–10","lower"],["Calf raise",3,"10–12","lower"],["Pallof press",3,"10/side","core"]]},
-{slot:2,variant:"B",name:"Workout 2B • Lower Heavy",focus:"Strength",ex:[["Hack squat",4,"5–8","lower"],["Romanian deadlift",3,"6–8","lower"],["Bulgarian split squat",3,"8/leg","lower"],["Seated leg curl",3,"8–10","lower"],["Calf press",3,"10–12","lower"],["Cable crunch",3,"10–12","core"]]},
-{slot:3,variant:"A",name:"Workout 3A • Conditioning",focus:"Conditioning",ex:[["Medicine-ball slam",4,"8","conditioning"],["Kettlebell swing",4,"10","lower"],["Dumbbell thruster",3,"10","conditioning"],["Rower intervals",10,"40s hard / 80s easy","conditioning"],["Easy cooldown",1,"10 min","conditioning"]]},
-{slot:3,variant:"B",name:"Workout 3B • Conditioning",focus:"Conditioning",ex:[["Sled push",6,"30–40 m","conditioning"],["Goblet squat",4,"10","lower"],["Push-up",4,"8–15","upper"],["TRX row",4,"10–12","upper"],["Bike intervals",10,"40s hard / 80s easy","conditioning"]]},
-{slot:4,variant:"A",name:"Workout 4A • Full Body",focus:"Strength",ex:[["Front squat",3,"6–8","lower"],["Dumbbell bench press",3,"6–8","upper"],["Romanian deadlift",3,"8","lower"],["Seated row",3,"8","upper"],["Pulldown",3,"8","upper"],["Incline walk",1,"15 min","conditioning"]]},
-{slot:4,variant:"B",name:"Workout 4B • Full Body",focus:"Strength",ex:[["Leg press",3,"8–10","lower"],["Incline barbell press",3,"6–8","upper"],["Hip thrust",3,"8","lower"],["Chest-supported row",3,"8","upper"],["Assisted pull-up",3,"6–8","upper"],["Bike steady effort",1,"15 min","conditioning"]]}
+{slot:1,category:"Push",variant:"A",name:"Push A • Heavy",focus:"Push",ex:[["Close-grip bench press",4,"5–6","upper"],["Incline dumbbell press",3,"6–8","upper"],["Seated dumbbell press",3,"6–8","upper"],["Cable fly",2,"10–12","upper"],["Lateral raise",2,"12–15","upper"],["Rope pressdown",2,"10–12","upper"]]},
+{slot:1,category:"Push",variant:"B",name:"Push B • Heavy",focus:"Push",ex:[["Flat dumbbell press",4,"5–8","upper"],["Machine chest press",3,"6–8","upper"],["Machine shoulder press",3,"6–8","upper"],["Pec deck",2,"10–12","upper"],["Cable lateral raise",2,"12–15","upper"],["Overhead cable extension",2,"10–12","upper"]]},
+{slot:2,category:"Pull",variant:"A",name:"Pull A • Heavy",focus:"Pull",ex:[["Pull-up or pulldown",4,"5–8","upper"],["Barbell row",4,"6–8","upper"],["Chest-supported row",3,"8","upper"],["Face pull",2,"12–15","upper"],["Dumbbell curl",3,"8–12","upper"]]},
+{slot:2,category:"Pull",variant:"B",name:"Pull B • Heavy",focus:"Pull",ex:[["Neutral-grip pulldown",4,"6–8","upper"],["Seated cable row",4,"6–8","upper"],["Single-arm dumbbell row",3,"8/side","upper"],["Reverse pec deck",2,"12–15","upper"],["Hammer curl",3,"8–12","upper"]]},
+{slot:3,category:"Legs",variant:"A",name:"Legs A • Heavy",focus:"Legs",ex:[["Trap-bar deadlift",4,"4–6","lower"],["Pause squat",3,"5–6","lower"],["Reverse lunge",3,"8/leg","lower"],["Leg curl",3,"8–10","lower"],["Calf raise",3,"10–12","lower"],["Pallof press",3,"10/side","core"]]},
+{slot:3,category:"Legs",variant:"B",name:"Legs B • Heavy",focus:"Legs",ex:[["Hack squat",4,"5–8","lower"],["Romanian deadlift",3,"6–8","lower"],["Bulgarian split squat",3,"8/leg","lower"],["Seated leg curl",3,"8–10","lower"],["Calf press",3,"10–12","lower"],["Cable crunch",3,"10–12","core"]]},
+{slot:4,category:"Full Body",variant:"A",name:"Full Body A • Strength",focus:"Full Body",ex:[["Front squat",3,"6–8","lower"],["Dumbbell bench press",3,"6–8","upper"],["Romanian deadlift",3,"8","lower"],["Seated row",3,"8","upper"],["Pulldown",3,"8","upper"],["Incline walk",1,"10–15 min","conditioning"]]},
+{slot:4,category:"Full Body",variant:"B",name:"Full Body B • Strength",focus:"Full Body",ex:[["Leg press",3,"8–10","lower"],["Incline barbell press",3,"6–8","upper"],["Hip thrust",3,"8","lower"],["Chest-supported row",3,"8","upper"],["Assisted pull-up",3,"6–8","upper"],["Bike steady effort",1,"10–15 min","conditioning"]]},
+{slot:5,category:"Power & Conditioning",variant:"A",name:"Power & Conditioning A",focus:"Power + Conditioning",ex:[["Medicine-ball slam",4,"8","conditioning"],["Kettlebell swing",4,"10","lower"],["Dumbbell thruster",3,"8","conditioning"],["Rower intervals",10,"40s hard / 80s easy","conditioning"]]},
+{slot:5,category:"Power & Conditioning",variant:"B",name:"Power & Conditioning B",focus:"Power + Conditioning",ex:[["Sled push",6,"20–30 m","conditioning"],["Dumbbell push press",3,"8","upper"],["Goblet squat",3,"10","lower"],["Bike intervals",10,"40s hard / 80s easy","conditioning"]]},
+{slot:6,category:"Cardio",variant:"A",name:"Cardio A • Zone 2",focus:"Cardio",ex:[["Incline treadmill walk",1,"35–45 min","conditioning"]]},
+{slot:6,category:"Cardio",variant:"B",name:"Cardio B • Mixed Indoor",focus:"Cardio",ex:[["Bike steady effort",1,"15 min","conditioning"],["Rower steady effort",1,"15 min","conditioning"],["Cross-trainer steady effort",1,"15 min","conditioning"]]}
 ]}];
 
 const HIITS={
@@ -232,30 +249,45 @@ const HIITS={
 
 const SUBS={
 "Barbell bench press":["Dumbbell bench press","Machine chest press","Push-up"],
-"Incline dumbbell press":["Incline barbell press","Machine chest press","Incline cable press"],
-"Seated cable row":["Chest-supported row","Single-arm cable row","TRX row"],
-"Chest-supported row":["Seated cable row","Barbell row","Single-arm dumbbell row"],
-"Overhead press":["Seated dumbbell press","Machine shoulder press","Landmine press"],
-"Landmine press":["Seated dumbbell press","Machine shoulder press","Overhead press"],
-"Lat pulldown":["Assisted pull-up","Neutral-grip pulldown","Single-arm pulldown"],
-"Assisted pull-up":["Lat pulldown","Neutral-grip pulldown","Single-arm pulldown"],
-"Neutral-grip pulldown":["Lat pulldown","Assisted pull-up","Single-arm pulldown"],
+"Incline dumbbell press":["Incline barbell press","Machine chest press","Cable press"],
+"Seated dumbbell press":["Machine shoulder press","Landmine press","Overhead press"],
+"Cable fly":["Pec deck","Dumbbell fly","Push-up"],
+"Pec deck":["Cable fly","Dumbbell fly","Push-up"],
+"Lateral raise":["Cable lateral raise","Machine lateral raise","Lean-away dumbbell lateral raise"],
+"Cable lateral raise":["Lateral raise","Machine lateral raise","Lean-away dumbbell lateral raise"],
+"Rope pressdown":["Cable pressdown","Overhead cable extension","Assisted dip"],
+"Overhead cable extension":["Rope pressdown","Cable pressdown","Dumbbell overhead extension"],
 "Machine chest press":["Dumbbell bench press","Barbell bench press","Push-up"],
+"Incline machine press":["Incline dumbbell press","Incline barbell press","Cable press"],
+"Machine shoulder press":["Seated dumbbell press","Landmine press","Overhead press"],
+"Lat pulldown":["Assisted pull-up","Neutral-grip pulldown","Single-arm pulldown"],
+"Neutral-grip pulldown":["Lat pulldown","Assisted pull-up","Single-arm pulldown"],
+"Assisted pull-up":["Lat pulldown","Neutral-grip pulldown","Single-arm pulldown"],
+"Pull-up or pulldown":["Assisted pull-up","Lat pulldown","Neutral-grip pulldown"],
+"Chest-supported row":["Seated cable row","Barbell row","Single-arm dumbbell row"],
+"Seated cable row":["Chest-supported row","Single-arm cable row","TRX row"],
+"Single-arm cable row":["Single-arm dumbbell row","Seated cable row","Chest-supported row"],
+"Single-arm dumbbell row":["Single-arm cable row","Chest-supported row","Seated cable row"],
+"Barbell row":["Chest-supported row","Seated cable row","Single-arm dumbbell row"],
 "Face pull":["Reverse pec deck","Band face pull","Rear-delt cable fly"],
-"Farmer carry":["Suitcase carry","Trap-bar carry","Heavy dumbbell hold"],
+"Reverse pec deck":["Face pull","Rear-delt cable fly","Band pull-apart"],
+"Dumbbell curl":["Cable curl","Machine curl","EZ-bar curl"],
+"Cable curl":["Dumbbell curl","Machine curl","EZ-bar curl"],
+"Hammer curl":["Cable hammer curl","Rope hammer curl","Dumbbell curl"],
+"Incline dumbbell curl":["Cable curl","Dumbbell curl","Machine curl"],
 "Back squat":["Hack squat","Leg press","Goblet squat"],
-"Hack squat":["Leg press","Back squat","Goblet squat"],
-"Front squat or hack squat":["Leg press","Goblet squat","Back squat"],
-"Front squat":["Hack squat","Leg press","Goblet squat"],
 "Pause squat":["Hack squat","Leg press","Back squat"],
+"Front squat":["Hack squat","Leg press","Goblet squat"],
+"Hack squat":["Leg press","Back squat","Goblet squat"],
 "Romanian deadlift":["Dumbbell Romanian deadlift","Hip thrust","Back extension"],
 "Dumbbell Romanian deadlift":["Romanian deadlift","Hip thrust","Kettlebell deadlift"],
+"Trap-bar deadlift":["Romanian deadlift","Kettlebell deadlift","Hip thrust"],
 "Hip thrust":["Romanian deadlift","Glute bridge","Back extension"],
+"Leg press":["Hack squat","Goblet squat","Walking lunge"],
 "Bulgarian split squat":["Reverse lunge","Walking lunge","Step-up"],
 "Reverse lunge":["Walking lunge","Bulgarian split squat","Step-up"],
 "Walking lunge":["Reverse lunge","Bulgarian split squat","Step-up"],
 "Step-up":["Reverse lunge","Walking lunge","Leg press"],
-"Leg press":["Hack squat","Goblet squat","Walking lunge"],
 "Leg curl":["Seated leg curl","Lying leg curl","Stability-ball leg curl"],
 "Seated leg curl":["Lying leg curl","Leg curl","Stability-ball leg curl"],
 "Lying leg curl":["Seated leg curl","Leg curl","Stability-ball leg curl"],
@@ -266,46 +298,33 @@ const SUBS={
 "Pallof press":["Plank","Dead bug","Cable crunch"],
 "Dead bug":["Plank","Pallof press","Cable crunch"],
 "Cable crunch":["Plank","Dead bug","Pallof press"],
-"Kettlebell swing":["Dumbbell swing","Kettlebell deadlift","Rower sprint"],
-"Kettlebell deadlift":["Dumbbell Romanian deadlift","Romanian deadlift","Hip thrust"],
-"Dumbbell push press":["Landmine press","Machine shoulder press","Dumbbell thruster"],
-"Goblet squat":["Leg press","Hack squat","Bodyweight squat"],
-"Cable row":["Seated cable row","TRX row","Chest-supported row"],
-"Medicine-ball slam":["Battle rope slam","Dumbbell thruster","Rower sprint"],
-"Dumbbell thruster":["Dumbbell push press","Goblet squat","Medicine-ball slam"],
 "Trap-bar deadlift":["Romanian deadlift","Kettlebell deadlift","Hip thrust"],
 "Dumbbell bench press":["Machine chest press","Barbell bench press","Push-up"],
-"Lateral raise":["Cable lateral raise","Machine lateral raise","Lean-away dumbbell lateral raise"],
-"Cable lateral raise":["Lateral raise","Machine lateral raise","Lean-away dumbbell lateral raise"],
-"Incline barbell press":["Incline dumbbell press","Machine chest press","Cable press"],
-"Single-arm cable row":["Seated cable row","Single-arm dumbbell row","Chest-supported row"],
-"Seated dumbbell press":["Machine shoulder press","Landmine press","Overhead press"],
-"Cable fly":["Pec deck","Dumbbell fly","Push-up"],
-"Incline cable fly":["Cable fly","Pec deck","Incline dumbbell press"],
-"Machine shoulder press":["Seated dumbbell press","Landmine press","Overhead press"],
-"Push-up":["Machine chest press","Dumbbell bench press","Cable press"],
-"TRX row":["Cable row","Seated cable row","Chest-supported row"],
-"Barbell row":["Chest-supported row","Seated cable row","Single-arm dumbbell row"],
-"Close-grip bench press":["Dumbbell bench press","Machine chest press","Cable pressdown"],
-"Pull-up or pulldown":["Assisted pull-up","Lat pulldown","Neutral-grip pulldown"],
-"Dumbbell incline press":["Incline dumbbell press","Incline barbell press","Machine chest press"],
-"Flat dumbbell press":["Dumbbell bench press","Barbell bench press","Machine chest press"],
-"Seated row":["Seated cable row","Chest-supported row","TRX row"],
-"Pulldown":["Lat pulldown","Neutral-grip pulldown","Assisted pull-up"],
-"Cable curl + rope pressdown":["Hammer curl + overhead cable extension","Dumbbell curl + cable pressdown","Machine curl + dip machine"],
-"Hammer curl + overhead cable extension":["Cable curl + rope pressdown","Dumbbell curl + cable pressdown","Machine curl + dip machine"],
-"Bike / rower intervals":["Incline treadmill intervals","Cross-trainer intervals","Sled push"],
-"Incline treadmill intervals":["Bike intervals","Rower intervals","Cross-trainer intervals"],
+"Goblet squat":["Leg press","Hack squat","Bodyweight squat"],
+"Farmer carry":["Suitcase carry","Trap-bar carry","Heavy dumbbell hold"],
+"Kettlebell swing":["Dumbbell swing","Kettlebell deadlift","Rower sprint"],
+"Dumbbell push press":["Landmine press","Machine shoulder press","Dumbbell thruster"],
+"Medicine-ball slam":["Battle rope slam","Dumbbell thruster","Rower sprint"],
+"Dumbbell thruster":["Dumbbell push press","Goblet squat","Medicine-ball slam"],
+"Kettlebell deadlift":["Dumbbell Romanian deadlift","Romanian deadlift","Hip thrust"],
+"Sled push":["Incline treadmill intervals","Bike intervals","Rower intervals"],
+"Battle ropes":["Rower sprint","Bike sprint","Medicine-ball slam"],
 "Rower intervals":["Bike intervals","Incline treadmill intervals","Cross-trainer intervals"],
 "Bike intervals":["Rower intervals","Incline treadmill intervals","Cross-trainer intervals"],
-"Sled push or incline treadmill":["Incline treadmill intervals","Bike intervals","Rower intervals"],
-"Sled push":["Incline treadmill intervals","Bike intervals","Rower intervals"],
+"Incline treadmill walk":["Bike steady effort","Cross-trainer steady effort","Outdoor brisk walk"],
+"Bike steady effort":["Incline treadmill walk","Cross-trainer steady effort","Rower steady effort"],
+"Rower steady effort":["Bike steady effort","Cross-trainer steady effort","Incline treadmill walk"],
+"Cross-trainer steady effort":["Bike steady effort","Incline treadmill walk","Rower steady effort"],
 "Easy cooldown":["Easy bike","Easy treadmill walk","Easy cross-trainer"],
 "Incline walk":["Bike steady effort","Cross-trainer steady effort","Outdoor brisk walk"],
-"Bike steady effort":["Incline walk","Cross-trainer steady effort","Outdoor brisk walk"]
+"Cable curl + rope pressdown":["Hammer curl + overhead cable extension","Dumbbell curl + cable pressdown","Machine curl + dip machine"],
+"Seated row":["Seated cable row","Chest-supported row","TRX row"],
+"Pulldown":["Lat pulldown","Neutral-grip pulldown","Assisted pull-up"],
+"Close-grip bench press":["Dumbbell bench press","Machine chest press","Cable pressdown"],
+"Flat dumbbell press":["Dumbbell bench press","Barbell bench press","Machine chest press"]
 };
 
-const defaults={history:[],checkins:[],completed:[],recoveries:[],dailyLogs:[],settings:{startWeight:81,goalWeight:71,startDate:new Date().toISOString().slice(0,10),fatLossCalories:2100,maintenanceCalories:2500,proteinTarget:160,stepTarget:8000}};
+const defaults={history:[],checkins:[],completed:[],recoveries:[],dailyLogs:[],settings:{startWeight:81,goalWeight:71,startDate:new Date().toISOString().slice(0,10),fatLossCalories:2100,maintenanceCalories:2500,proteinTarget:160,stepTarget:5000}};
 let state=JSON.parse(localStorage.getItem("gymCoachV2")||"null")||{};
 state={...defaults,...state,settings:{...defaults.settings,...(state.settings||{})},history:state.history||[],checkins:state.checkins||[],completed:state.completed||[],recoveries:state.recoveries||[],dailyLogs:state.dailyLogs||[]};
 save();
@@ -393,7 +412,7 @@ function todayISO(){return new Date().toISOString().slice(0,10)}
 function getDailyLog(date){return state.dailyLogs.find(x=>x.date===date)}
 function saveDailyLog(){
  const date=dailyDate.value||todayISO();
- const entry={date,calories:Number(dailyCalories.value)||0,protein:Number(dailyProtein.value)||0,carbs:Number(dailyCarbs.value)||0,fat:Number(dailyFat.value)||0,steps:Number(dailySteps.value)||0};
+ const entry={date,calories:Number(dailyCalories.value)||0,protein:Number(dailyProtein.value)||0,carbs:Number(dailyCarbs.value)||0,fat:Number(dailyFat.value)||0,steps:Number(dailySteps.value)||0,cardioMinutes:Number(dailyCardio.value)||0};
  const idx=state.dailyLogs.findIndex(x=>x.date===date);
  if(idx>=0)state.dailyLogs[idx]=entry;else state.dailyLogs.push(entry);
  state.dailyLogs.sort((a,b)=>a.date.localeCompare(b.date));
@@ -408,56 +427,63 @@ function loadDailyLogForm(){
  dailyCarbs.value=d?.carbs||"";
  dailyFat.value=d?.fat||"";
  dailySteps.value=d?.steps||"";
- dailyCalories.placeholder=calorieTarget();dailyProtein.placeholder=state.settings.proteinTarget||160;dailySteps.placeholder=state.settings.stepTarget||8000;dailyStatus.textContent=d?`Saved: ${d.calories||0} kcal • ${d.protein||0}g protein • ${d.steps||0} steps`:"No log saved for this date yet.";
+ dailyCardio.value=d?.cardioMinutes||"";
+ dailyCalories.placeholder=calorieTarget();dailyProtein.placeholder=state.settings.proteinTarget||160;dailySteps.placeholder=state.settings.stepTarget||5000;dailyStatus.textContent=d?`Saved: ${d.calories||0} kcal • ${d.protein||0}g protein • ${d.steps||0} steps`:"No log saved for this date yet.";
 }
 function renderHome(){
  const block=BLOCKS[currentBlockIndex()],deload=isDeload();
  heroCalories.textContent=`${calorieTarget().toLocaleString()} kcal`;
  heroProtein.textContent=`${Number(state.settings.proteinTarget||160)}g`;
- heroSteps.textContent=Number(state.settings.stepTarget||8000).toLocaleString();
+ heroSteps.textContent=Number(state.settings.stepTarget||5000).toLocaleString();
  modeLabel.textContent=isMaintenanceMode()?"MAINTENANCE TARGET":"FAT-LOSS TARGET";
  blockSummary.innerHTML=`<div class="big" style="font-size:20px">${block.name}</div><div class="muted small">Programme week ${currentWeek()} • block week ${weekInBlock()}/4</div>${deload?`<div class="tag" style="margin-top:7px">DELOAD</div><div class="muted small" style="margin-top:5px">${deloadReason()} Use ~10% less load and roughly one fewer working set.</div>`:""}`;
  const lastW=state.checkins.length?state.checkins[state.checkins.length-1].weight:state.settings.startWeight,total=state.settings.startWeight-state.settings.goalWeight,done=state.settings.startWeight-lastW,pct=Math.max(0,Math.min(100,total?done/total*100:0));
  homeWeight.innerHTML=`<div class="row"><div><b>${Number(lastW).toFixed(1)} kg</b><div class="muted small">current</div></div><div style="text-align:right"><b>${state.settings.goalWeight} kg</b><div class="muted small">goal</div></div></div><div class="progress"><div style="width:${pct}%"></div></div><div class="muted small" style="margin-top:6px">${pct.toFixed(0)}% of goal completed</div>`;
- weekSessions.innerHTML=[1,2,3,4].map(slot=>{
- const pair=block.sessions.filter(s=>s.slot===slot);
- return `<div class="session-card"><b>Workout ${slot} — choose A or B</b>${pair.map(s=>`<div style="margin-top:7px"><span class="tag">${s.variant}</span> ${s.name.replace(/^Workout \d[A-B] • /,"")} <span class="muted small">• ${s.ex.length} exercises</span></div>`).join("")}</div>`;
+ weekSessions.innerHTML=`<div class="session-card"><b>Minimum effective week</b><div class="muted small">Aim for 3 sessions when energy is low. Four sessions is a strong week. Power & Conditioning and Cardio are optional extras, not requirements.</div></div>`+
+[1,2,3,4,5,6].map(slot=>{
+ const pair=block.sessions.filter(s=>s.slot===slot),cat=pair[0]?.category||`Workout ${slot}`;
+ const priority=slot<=4?(slot<=3?"core":"flexible"):"optional";
+ return `<div class="session-card"><b>${cat} — choose A or B</b><span class="tag">${priority}</span>${pair.map(s=>`<div style="margin-top:7px"><span class="tag">${s.variant}</span> ${s.name.replace(/^.*? • /,"")} <span class="muted small">• ${s.ex.length} exercises</span></div>`).join("")}</div>`;
 }).join("");
  populateSessions(); renderWeeklyScore(); renderCoach(); renderAchievements(); loadDailyLogForm();
 }
 function renderWeeklyScore(){
  const now=new Date(),ago=new Date(now-6*86400000);ago.setHours(0,0,0,0);
- const strengthDone=state.completed.filter(x=>new Date(x.date)>=ago&&x.type!=="hiit");
- const slotted=[...new Set(strengthDone.filter(x=>x.slot).map(x=>x.slot))].length;
- const legacy=strengthDone.filter(x=>!x.slot).length;
- const sessions=Math.min(4,slotted+legacy);
+ const strengthDone=state.completed.filter(x=>new Date(x.date)>=ago&&x.type!=="hiit"&&!/Cardio|Power & Conditioning/.test(x.session||""));
+ const sessions=Math.min(4,strengthDone.length);
  const logs=state.dailyLogs.filter(x=>new Date(x.date+"T00:00:00")>=ago);
  const avgSteps=logs.length?Math.round(logs.reduce((a,b)=>a+(Number(b.steps)||0),0)/logs.length):0;
+ const cardioMins=logs.reduce((a,b)=>a+(Number(b.cardioMinutes)||0),0);
  const proteinDays=logs.filter(x=>Number(x.protein)>=Number(state.settings.proteinTarget||160)).length;
  const calorieDays=logs.filter(x=>Number(x.calories)>0&&Math.abs(Number(x.calories)-calorieTarget())<=200).length;
- const workoutPts=Math.min(40,sessions/4*40),stepPts=Math.min(25,avgSteps/Number(state.settings.stepTarget||8000)*25),proteinPts=Math.min(20,proteinDays/Math.max(1,logs.length)*20),calPts=Math.min(15,calorieDays/Math.max(1,logs.length)*15);
- const score=Math.round(workoutPts+stepPts+proteinPts+calPts);
- weeklyScore.innerHTML=`<div class="grid4"><div class="metric"><b>${sessions}/4</b><span>workouts</span></div><div class="metric"><b>${avgSteps||"—"}</b><span>avg steps</span></div><div class="metric"><b>${logs.length?proteinDays+"/"+logs.length:"—"}</b><span>protein days</span></div><div class="metric"><b>${logs.length?score:"—"}</b><span>score / 100</span></div></div>`;
+ const workoutPts=Math.min(40,sessions/3*30)+(sessions>=4?10:0);
+ const stepRatio=Math.min(1,avgSteps/Number(state.settings.stepTarget||5000));
+ const cardioRatio=Math.min(1,cardioMins/90);
+ const activityPts=Math.min(25,(stepRatio*15)+(cardioRatio*10));
+ const proteinPts=Math.min(20,proteinDays/Math.max(1,logs.length)*20),calPts=Math.min(15,calorieDays/Math.max(1,logs.length)*15);
+ const score=Math.round(workoutPts+activityPts+proteinPts+calPts);
+ weeklyScore.innerHTML=`<div class="grid4"><div class="metric"><b>${sessions}</b><span>strength sessions (3 min)</span></div><div class="metric"><b>${avgSteps||"—"}</b><span>avg steps</span></div><div class="metric"><b>${cardioMins}</b><span>indoor activity min</span></div><div class="metric"><b>${logs.length?score:"—"}</b><span>score / 100</span></div></div>`;
 }
 function renderCoach(){
  const c=state.checkins.filter(x=>Number(x.weight)).slice(-4);
  const recentLogs=state.dailyLogs.slice(-14);
  const avgSteps=recentLogs.length?recentLogs.reduce((a,b)=>a+(Number(b.steps)||0),0)/recentLogs.length:0;
+ const activityMins=recentLogs.reduce((a,b)=>a+(Number(b.cardioMinutes)||0),0);
  const proteinRate=recentLogs.length?recentLogs.filter(x=>Number(x.protein)>=Number(state.settings.proteinTarget||160)).length/recentLogs.length:0;
  const calorieRate=recentLogs.length?recentLogs.filter(x=>Number(x.calories)>0&&Math.abs(Number(x.calories)-calorieTarget())<=200).length/recentLogs.length:0;
- let title=isMaintenanceMode()?"Maintenance mode":"Build the trend";
- let msg=isMaintenanceMode()?`Goal reached. Start around ${calorieTarget()} kcal/day, keep protein high, and prioritise strength while keeping weight roughly stable.`:"Log daily nutrition/steps and one weekly weigh-in. After 3–4 weight entries, the app will make a conservative recommendation.";
+ let title=isMaintenanceMode()?"Maintenance mode":"Rebuild consistency";
+ let msg=isMaintenanceMode()?`Goal reached. Start around ${calorieTarget()} kcal/day, keep protein high, and prioritise strength while keeping weight roughly stable.`:"A 3-session gym week plus your 5,000-step baseline is enough to rebuild momentum. Indoor cardio is optional; don't chase 8,000 steps when weather or fatigue makes that unrealistic.";
  if(c.length>=3){
-  const first=c[0],last=c[c.length-1],weeks=Math.max(1,(new Date(last.date)-new Date(first.date))/604800000);
-  const lossRate=(Number(first.weight)-Number(last.weight))/weeks;
+  const first=c[0],last=c[c.length-1],weeks=Math.max(1,(new Date(last.date)-new Date(first.date))/604800000),lossRate=(Number(first.weight)-Number(last.weight))/weeks;
+  const activityOK=avgSteps>=Number(state.settings.stepTarget||5000)*0.9||activityMins>=120;
   if(isMaintenanceMode()){
    if(lossRate>0.25){title="Maintenance: add a little food";msg=`Weight is still falling about ${lossRate.toFixed(2)} kg/week. Consider adding 100–150 kcal/day and reassess after 2–3 weeks.`}
    else if(lossRate<-0.25){title="Maintenance: trim slightly";msg=`Weight is rising about ${Math.abs(lossRate).toFixed(2)} kg/week. Consider reducing 100–150 kcal/day and reassess.`}
    else{title="Maintenance: hold steady";msg=`Weight is broadly stable. Keep around ${calorieTarget()} kcal/day and focus on performance, recovery and consistency.`}
   }else{
-   if(lossRate>=0.25&&lossRate<=0.7){title="Stay the course";msg=`Your trend is about ${lossRate.toFixed(2)} kg/week. Keep calories around ${calorieTarget()} and maintain training/steps.`}
-   else if(lossRate<0.2&&avgSteps>=Number(state.settings.stepTarget||8000)*0.94&&proteinRate>=0.7&&calorieRate>=0.7){title="Small adjustment only";msg=`Loss is about ${lossRate.toFixed(2)} kg/week despite good adherence. Consider reducing intake by only 100–150 kcal/day, then reassess after 2–3 weeks.`}
-   else if(lossRate<0.2){title="Improve consistency first";msg=`Before cutting calories, aim to average ~${Number(state.settings.stepTarget||8000).toLocaleString()} steps, ~${state.settings.proteinTarget||160}g protein, and stay close to your calorie target on most days.`}
+   if(lossRate>=0.25&&lossRate<=0.7){title="Stay the course";msg=`Your trend is about ${lossRate.toFixed(2)} kg/week. No need to force extra walks or cut calories.`}
+   else if(lossRate<0.2&&activityOK&&proteinRate>=0.7&&calorieRate>=0.7){title="Small adjustment only";msg=`Loss is about ${lossRate.toFixed(2)} kg/week despite good adherence. Consider either 1–2 short indoor cardio sessions or a 100–150 kcal reduction — not both at once.`}
+   else if(lossRate<0.2){title="Rebuild consistency first";msg=`Keep the target manageable: 3 gym sessions, ~${Number(state.settings.stepTarget||5000).toLocaleString()} steps when practical, and consistent calories/protein. Indoor cardio can replace some walking pressure.`}
    else if(lossRate>0.8){title="Slow the rate slightly";msg=`Your trend is about ${lossRate.toFixed(2)} kg/week. Consider adding 100–150 kcal/day if energy, recovery or strength are dropping.`}
    else{title="Keep monitoring";msg=`Current loss trend is about ${lossRate.toFixed(2)} kg/week. Hold the plan and collect another check-in.`}
   }
@@ -473,10 +499,11 @@ function renderAchievements(){
  const ago=new Date(Date.now()-7*86400000);
  const weekStrength=state.completed.filter(x=>new Date(x.date)>=ago&&x.type!=="hiit");
  const weekSlots=[...new Set(weekStrength.filter(x=>x.slot).map(x=>x.slot))].length;
- if(weekSlots>=4||weekStrength.filter(x=>!x.slot).length>=4)a.push("✅ 4/4 strength sessions this week");
+ if(weekStrength.filter(x=>!/Cardio|Power & Conditioning/.test(x.session||"")).length>=3)a.push("🔥 3-session comeback week");
+ if(weekStrength.filter(x=>!/Cardio|Power & Conditioning/.test(x.session||"")).length>=4)a.push("✅ 4-session strong week");
  if(loss>=5)a.push("⬇️ First 5 kg lost");
  if(latestWeight()<=Number(state.settings.goalWeight)+0.5)a.push("🎯 Goal weight reached");
- const dates=[...state.dailyLogs].filter(x=>Number(x.steps)>=Number(state.settings.stepTarget||8000)).map(x=>x.date).sort();
+ const dates=[...state.dailyLogs].filter(x=>Number(x.steps)>=Number(state.settings.stepTarget||5000)).map(x=>x.date).sort();
  let streak=0,best=0,prev=null;
  dates.forEach(d=>{const cur=new Date(d+"T00:00:00");if(prev&&Math.round((cur-prev)/86400000)===1)streak++;else streak=1;best=Math.max(best,streak);prev=cur});
  if(best>=7)a.push("👟 7-day step streak");
@@ -487,9 +514,11 @@ function renderAchievements(){
 
 function populateSessions(){
  const b=BLOCKS[currentBlockIndex()];
- sessionSelect.innerHTML=[1,2,3,4].map(slot=>{
-  const options=b.sessions.map((s,i)=>({s,i})).filter(x=>x.s.slot===slot).map(x=>`<option value="${x.i}">${x.s.name}</option>`).join("");
-  return `<optgroup label="Workout ${slot} — choose A or B">${options}</optgroup>`;
+ sessionSelect.innerHTML=[1,2,3,4,5,6].map(slot=>{
+  const pair=b.sessions.map((s,i)=>({s,i})).filter(x=>x.s.slot===slot);
+  const label=pair[0]?.s.category||`Workout ${slot}`;
+  const options=pair.map(x=>`<option value="${x.i}">${x.s.name}</option>`).join("");
+  return `<optgroup label="${label} — choose A or B">${options}</optgroup>`;
  }).join("");
 }
 let workoutStartTs=null;
@@ -576,7 +605,7 @@ function renderStrengthTrend(){
 }
 function renderDailyHistory(){
  const rows=[...state.dailyLogs].reverse().slice(0,14);
- dailyHistory.innerHTML=rows.length?rows.map(x=>`<div class="row"><div><b>${new Date(x.date+"T00:00:00").toLocaleDateString()}</b><div class="muted small">${x.calories||0} kcal • P ${x.protein||0}g • C ${x.carbs||0}g • F ${x.fat||0}g</div></div><div style="text-align:right"><b>${x.steps||0}</b><div class="muted small">steps</div></div></div>`).join(""):`<p class="muted">Your daily calories, macros and steps will appear here.</p>`;
+ dailyHistory.innerHTML=rows.length?rows.map(x=>`<div class="row"><div><b>${new Date(x.date+"T00:00:00").toLocaleDateString()}</b><div class="muted small">${x.calories||0} kcal • P ${x.protein||0}g • C ${x.carbs||0}g • F ${x.fat||0}g • ${x.cardioMinutes||0} activity min</div></div><div style="text-align:right"><b>${x.steps||0}</b><div class="muted small">steps</div></div></div>`).join(""):`<p class="muted">Your daily calories, macros and steps will appear here.</p>`;
 }
 function formatDuration(sec){if(!sec)return"—";const m=Math.round(sec/60);return`${m} min`}
 function renderVolumeSummary(){
@@ -706,12 +735,12 @@ async function fullAppReset(){
 function saveSettings(){
  state.settings.startWeight=Number(setStartWeight.value)||81;state.settings.goalWeight=Number(setGoalWeight.value)||71;state.settings.startDate=setStartDate.value||state.settings.startDate;
  state.settings.fatLossCalories=Number(setFatLossCalories.value)||2100;state.settings.maintenanceCalories=Number(setMaintenanceCalories.value)||2500;
- state.settings.proteinTarget=Number(setProteinTarget.value)||160;state.settings.stepTarget=Number(setStepTarget.value)||8000;
+ state.settings.proteinTarget=Number(setProteinTarget.value)||160;state.settings.stepTarget=Number(setStepTarget.value)||5000;
  save();renderHome();toast("Settings saved")
 }
 function init(){
  setStartWeight.value=state.settings.startWeight;setGoalWeight.value=state.settings.goalWeight;setStartDate.value=state.settings.startDate;
- setFatLossCalories.value=state.settings.fatLossCalories||2100;setMaintenanceCalories.value=state.settings.maintenanceCalories||2500;setProteinTarget.value=state.settings.proteinTarget||160;setStepTarget.value=state.settings.stepTarget||8000;
+ setFatLossCalories.value=state.settings.fatLossCalories||2100;setMaintenanceCalories.value=state.settings.maintenanceCalories||2500;setProteinTarget.value=state.settings.proteinTarget||160;setStepTarget.value=state.settings.stepTarget||5000;
  checkWeight.value=state.checkins.length?state.checkins[state.checkins.length-1].weight:state.settings.startWeight;
  photoDate.value=todayISO();dailyDate.value=todayISO();dailyDate.addEventListener("change",loadDailyLogForm);loadDailyLogForm();
  renderHome();renderProgress();updateTimer()
